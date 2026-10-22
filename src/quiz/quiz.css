@@ -1,0 +1,267 @@
+/* =====================================================================
+   Mission Altitude : carte de mission, fusée, quiz et résultats.
+   ===================================================================== */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* ---------------------------------------------------------- ciel */
+.map-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+  animation: map-twinkle 3.5s ease-in-out infinite;
+}
+@keyframes map-twinkle { 50% { opacity: 0.3; } }
+
+.map-cloud {
+  position: absolute;
+  width: 170px;
+  height: 46px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.85);
+  filter: blur(2px);
+  box-shadow: 40px -18px 0 6px rgba(255, 255, 255, 0.85), 90px -6px 0 0 rgba(255, 255, 255, 0.8);
+  animation: map-drift 22s ease-in-out infinite alternate;
+}
+@keyframes map-drift { to { transform: translateX(60px); } }
+
+.map-band,
+.map-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 16px;
+}
+.map-band span,
+.map-line span {
+  font-family: Orbitron, sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+.map-line { height: 1px; background: repeating-linear-gradient(90deg, rgba(0, 208, 227, 0.8) 0 10px, transparent 10px 18px); }
+.map-line span { transform: translateY(-12px); color: var(--hud); }
+
+.map-meteor {
+  position: absolute;
+  width: 140px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), transparent);
+  transform: rotate(-28deg);
+  opacity: 0;
+  animation: map-meteor 5s ease-in infinite;
+}
+@keyframes map-meteor {
+  0% { opacity: 0; transform: rotate(-28deg) translateX(0); }
+  8% { opacity: 1; }
+  25%, 100% { opacity: 0; transform: rotate(-28deg) translateX(-260px); }
+}
+
+.map-aurora {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 120px;
+  background: linear-gradient(180deg, transparent, rgba(61, 220, 151, 0.35), rgba(110, 90, 255, 0.25), transparent);
+  filter: blur(14px);
+  border-radius: 50%;
+  animation: map-aurora 9s ease-in-out infinite alternate;
+}
+@keyframes map-aurora {
+  from { transform: skewX(-12deg) translateX(-30px); opacity: 0.6; }
+  to { transform: skewX(12deg) translateX(30px); opacity: 1; }
+}
+
+.map-earth {
+  position: absolute;
+  height: 900px;
+  border-radius: 50%;
+  border-top: 3px solid rgba(140, 220, 255, 0.85);
+  box-shadow: 0 -18px 60px rgba(79, 195, 247, 0.55), inset 0 30px 80px rgba(79, 195, 247, 0.25);
+  pointer-events: none;
+}
+
+.map-orbit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0 4px, transparent 4px 12px);
+}
+.map-satellite {
+  position: absolute;
+  top: -12px;
+  font-size: 18px;
+  animation: map-satellite 26s linear infinite;
+}
+@keyframes map-satellite { from { left: -30px; } to { left: 100%; } }
+
+.map-body { position: absolute; filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.25)); animation: map-float 8s ease-in-out infinite; }
+@keyframes map-float { 50% { transform: translateY(-10px) rotate(3deg); } }
+
+/* ---------------------------------------------------------- nœuds */
+.map-node {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(0, 0, 0, 0.15);
+  transition: filter 0.2s;
+}
+.map-node:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+.map-node--open { background: radial-gradient(circle at 35% 30%, #7ef3ff, #00a5b8 70%); }
+.map-node--done { background: radial-gradient(circle at 35% 30%, #fff2a8, #e0a800 70%); border-color: #fff6cf; }
+.map-node--locked { background: radial-gradient(circle at 35% 30%, #6b7785, #37414d 70%); border-color: rgba(255, 255, 255, 0.3); cursor: not-allowed; filter: grayscale(0.5); }
+.map-node--current::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 3px solid var(--hud);
+  animation: map-pulse 1.8s ease-out infinite;
+}
+@keyframes map-pulse { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+
+.map-card {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-62%);
+  width: max-content;
+  max-width: 170px;
+  padding: 8px 12px;
+  background: rgba(8, 20, 30, 0.72);
+  border-left: 2px solid var(--hud);
+  backdrop-filter: blur(4px);
+}
+.map-card--right { left: calc(100% + 18px); }
+.map-card--left { right: calc(100% + 18px); text-align: right; border-left: 0; border-right: 2px solid var(--hud); }
+@media (max-width: 480px) { .map-card { max-width: 120px; padding: 6px 8px; } }
+
+/* ---------------------------------------------------------- jauge */
+.map-gauge {
+  position: absolute;
+  left: 10px;
+  top: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+.map-gauge__track {
+  position: relative;
+  width: 6px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(0, 208, 227, 0.4);
+}
+.map-gauge__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to top, #edc314, var(--hud));
+  box-shadow: 0 0 10px var(--hud);
+}
+.map-gauge__tick { position: absolute; left: -4px; width: 12px; height: 1px; background: rgba(255, 255, 255, 0.6); }
+.map-gauge__label { padding: 4px 6px; background: rgba(8, 20, 30, 0.75); border: 1px solid var(--hud-line); }
+
+/* ---------------------------------------------------------- fusée */
+.rocket-flame { transform-origin: 32px 86px; animation: rocket-flicker 0.12s infinite alternate; }
+.rocket-flame--big { animation-duration: 0.06s; }
+@keyframes rocket-flicker { from { transform: scaleY(0.85); opacity: 0.85; } to { transform: scaleY(1.1); opacity: 1; } }
+.rocket-trail {
+  position: absolute;
+  left: 18px;
+  top: 100px;
+  width: 22px;
+  height: 260px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), rgba(200, 220, 230, 0.4) 40%, transparent);
+  filter: blur(6px);
+  border-radius: 50%;
+}
+
+/* ---------------------------------------------------------- quiz */
+.quiz-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 1rem;
+  color: #e9fbff;
+  background: rgba(8, 20, 30, 0.6);
+  border: 2px solid rgba(0, 208, 227, 0.35);
+  border-bottom-width: 5px;
+  border-radius: 14px;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.quiz-option:hover:not(:disabled) { background: rgba(0, 208, 227, 0.14); border-color: var(--hud); }
+.quiz-option:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+.quiz-option:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.quiz-option__key {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Orbitron, sans-serif;
+  font-size: 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  color: var(--hud);
+}
+.quiz-option--selected { border-color: var(--hud); background: rgba(0, 208, 227, 0.22); }
+.quiz-option--correct { border-color: var(--hud-ok); background: rgba(61, 220, 151, 0.2); }
+.quiz-option--correct .quiz-option__key { color: var(--hud-ok); }
+.quiz-option--wrong { border-color: var(--hud-ko); background: rgba(255, 84, 112, 0.18); }
+.quiz-option--wrong .quiz-option__key { color: var(--hud-ko); }
+.quiz-option--hidden { opacity: 0.15; pointer-events: none; }
+
+.quiz-feedback {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 18px 20px 22px;
+  border-top: 3px solid;
+  backdrop-filter: blur(10px);
+}
+.quiz-feedback--ok { background: rgba(10, 60, 40, 0.92); border-color: var(--hud-ok); }
+.quiz-feedback--ko { background: rgba(70, 12, 24, 0.92); border-color: var(--hud-ko); }
+.quiz-feedback--neutral { background: rgba(8, 30, 45, 0.92); border-color: var(--hud); }
+
+.xp-float {
+  position: absolute;
+  font-family: Orbitron, sans-serif;
+  font-weight: 800;
+  color: var(--hud-gold);
+  text-shadow: 0 0 10px rgba(237, 195, 20, 0.8);
+  pointer-events: none;
+}
+
+.badge-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  text-align: center;
+  border: 1px solid var(--hud-line);
+  background: rgba(0, 208, 227, 0.06);
+}
+.badge-tile--locked { filter: grayscale(1); opacity: 0.35; }

@@ -1,6 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import GalaxyBackground from './backgrounds/GalaxyBackground'
+import { Starfield } from './hud/Hud'
 
 function Contact() {
   const navigate = useNavigate()
@@ -8,7 +8,7 @@ function Contact() {
   const handleSubmit = (e) => {
     e.preventDefault()
     console.log("Formulaire soumis")
-    navigate("/spaceforall")
+    navigate("/")
   }
 
   return (
@@ -35,7 +35,7 @@ function Contact() {
             </form>
         </div>
     </div>
-    <GalaxyBackground />
+    <Starfield />
     </>
   )
 }

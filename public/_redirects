@@ -1,0 +1,4 @@
+# API : une seule fonction Netlify (netlify/functions/api.mjs). Doit rester
+# avant la règle de l'application monopage.
+/api/*  /.netlify/functions/api/:splat  200!
+/*      /index.html                     200

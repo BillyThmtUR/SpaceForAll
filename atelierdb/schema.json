@@ -1,0 +1,73 @@
+{
+  "description": "Tables AtelierDB de SpaceForAll (écoles, classes, élèves, parties). À créer à l'identique dans chaque projet (développement et production) : npm run atelierdb:provision. Les champs système _id, _version, _created_at et _updated_at sont ajoutés par AtelierDB.",
+  "tables": [
+    {
+      "name": "schools",
+      "env": "ATELIERDB_TABLE_SCHOOLS_ID",
+      "columns": [
+        { "name": "uid", "type": "string", "nullable": false, "unique": true },
+        { "name": "name", "type": "string", "nullable": false, "unique": false },
+        { "name": "city", "type": "string", "nullable": true, "unique": false },
+        { "name": "level", "type": "string", "nullable": false, "unique": false },
+        { "name": "login_id", "type": "string", "nullable": false, "unique": true },
+        { "name": "password_hash", "type": "string", "nullable": false, "unique": false },
+        { "name": "credentials_version", "type": "integer", "nullable": false, "unique": false },
+        { "name": "admin_token", "type": "string", "nullable": false, "unique": true },
+        { "name": "is_active", "type": "boolean", "nullable": false, "unique": false },
+        { "name": "settings", "type": "json", "nullable": false, "unique": false },
+        { "name": "created_at", "type": "datetime", "nullable": false, "unique": false },
+        { "name": "last_login_at", "type": "datetime", "nullable": true, "unique": false }
+      ]
+    },
+    {
+      "name": "classes",
+      "env": "ATELIERDB_TABLE_CLASSES_ID",
+      "columns": [
+        { "name": "uid", "type": "string", "nullable": false, "unique": true },
+        { "name": "school_uid", "type": "string", "nullable": false, "unique": false },
+        { "name": "name", "type": "string", "nullable": false, "unique": false },
+        { "name": "grade", "type": "string", "nullable": true, "unique": false },
+        { "name": "mode", "type": "string", "nullable": false, "unique": false },
+        { "name": "join_code", "type": "string", "nullable": false, "unique": true },
+        { "name": "is_active", "type": "boolean", "nullable": false, "unique": false },
+        { "name": "created_at", "type": "datetime", "nullable": false, "unique": false }
+      ]
+    },
+    {
+      "name": "students",
+      "env": "ATELIERDB_TABLE_STUDENTS_ID",
+      "columns": [
+        { "name": "uid", "type": "string", "nullable": false, "unique": true },
+        { "name": "school_uid", "type": "string", "nullable": false, "unique": false },
+        { "name": "class_uid", "type": "string", "nullable": false, "unique": false },
+        { "name": "display_name", "type": "string", "nullable": false, "unique": false },
+        { "name": "resume_code", "type": "string", "nullable": false, "unique": true },
+        { "name": "credentials_version", "type": "integer", "nullable": false, "unique": false },
+        { "name": "xp", "type": "integer", "nullable": false, "unique": false },
+        { "name": "streak", "type": "integer", "nullable": false, "unique": false },
+        { "name": "last_active_on", "type": "date", "nullable": true, "unique": false },
+        { "name": "progress", "type": "json", "nullable": false, "unique": false },
+        { "name": "created_at", "type": "datetime", "nullable": false, "unique": false }
+      ]
+    },
+    {
+      "name": "attempts",
+      "env": "ATELIERDB_TABLE_ATTEMPTS_ID",
+      "columns": [
+        { "name": "uid", "type": "string", "nullable": false, "unique": true },
+        { "name": "school_uid", "type": "string", "nullable": false, "unique": false },
+        { "name": "class_uid", "type": "string", "nullable": false, "unique": false },
+        { "name": "student_uid", "type": "string", "nullable": false, "unique": false },
+        { "name": "stage", "type": "string", "nullable": false, "unique": false },
+        { "name": "mode", "type": "string", "nullable": false, "unique": false },
+        { "name": "level", "type": "string", "nullable": false, "unique": false },
+        { "name": "score", "type": "integer", "nullable": false, "unique": false },
+        { "name": "total", "type": "integer", "nullable": false, "unique": false },
+        { "name": "xp", "type": "integer", "nullable": false, "unique": false },
+        { "name": "answers", "type": "json", "nullable": false, "unique": false },
+        { "name": "duration_ms", "type": "integer", "nullable": false, "unique": false },
+        { "name": "created_at", "type": "datetime", "nullable": false, "unique": false }
+      ]
+    }
+  ]
+}

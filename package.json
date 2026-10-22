@@ -1,36 +1,26 @@
 {
-  "name": "client2",
+  "name": "spaceforall",
   "version": "0.1.0",
-  "homepage": "/spaceforall",
   "private": true,
   "dependencies": {
     "@react-spring/parallax": "^9.7.3",
     "@react-three/drei": "^9.86.3",
     "@react-three/fiber": "^8.14.2",
     "@react-three/postprocessing": "^2.15.1",
-    "@react-three/xr": "^6.6.9",
-    "@supabase/supabase-js": "^2.49.4",
     "@tailwindcss/aspect-ratio": "^0.4.2",
     "@tailwindcss/forms": "^0.5.6",
-    "@tailwindcss/line-clamp": "^0.4.4",
     "@tailwindcss/typography": "^0.5.10",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
     "aos": "^2.3.4",
-    "dotenv": "^16.5.0",
     "framer-motion": "^10.16.4",
-    "glslify": "^7.1.1",
     "postprocessing": "^6.33.1",
+    "qrcode": "^1.5.4",
     "react": "^18.2.0",
-    "react-countdown": "^2.3.5",
-    "react-cyber-elements": "^1.0.2",
     "react-dom": "^18.2.0",
-    "react-icons": "^4.11.0",
     "react-router-dom": "^6.16.0",
     "react-scripts": "5.0.1",
-    "react-scroll-parallax": "^3.4.2",
-    "styled-components": "^6.0.8",
     "three": "^0.156.1",
     "web-vitals": "^2.1.4"
   },
@@ -38,6 +28,14 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "dev:api": "node scripts/dev-server.mjs",
+    "dev:api:real": "node --env-file=.env scripts/dev-server.mjs --real",
+    "preview": "npm run build && node scripts/dev-server.mjs --build",
+    "test:api": "node --test tests/api.test.mjs",
+    "textures": "python scripts/make-texture-lods.py && python scripts/make-ar-models.py",
+    "hash-password": "node scripts/hash-password.mjs",
+    "atelierdb:provision": "node --env-file-if-exists=.env scripts/atelierdb-provision.mjs",
+    "atelierdb:check": "node --env-file-if-exists=.env scripts/atelierdb-check.mjs",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -60,5 +58,6 @@
   },
   "devDependencies": {
     "tailwindcss": "^3.3.3"
-  }
+  },
+  "proxy": "http://127.0.0.1:8888"
 }

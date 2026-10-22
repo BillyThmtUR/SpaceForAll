@@ -1,185 +1,147 @@
-import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { MENU, PLANET_BY_ID } from '../shared/planets';
+
+const ICON = (file) => `${process.env.PUBLIC_URL}/img/planetsIcon/${file}`;
 
 function Navbar() {
-  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
-  const [activeSubMenu, setActiveSubMenu] = React.useState(null); 
+  const [solarOpen, setSolarOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+  const panel = useRef(null);
 
+  // L'accueil ouvre le menu « Système solaire » via un événement.
   useEffect(() => {
-    const handleOpenSolarSystem = () => {
-      setIsDropdownOpen(true);
+    const open = () => {
+      setSolarOpen(true);
+      setMobileOpen(true);
     };
-  
-    window.addEventListener('openSolarSystem', handleOpenSolarSystem);
-  
-    return () => {
-      window.removeEventListener('openSolarSystem', handleOpenSolarSystem);
-    };
+    window.addEventListener('openSolarSystem', open);
+    return () => window.removeEventListener('openSolarSystem', open);
   }, []);
 
   useEffect(() => {
-    const handleMobileOpenSolarSystem = () => {
-      setIsMobileMenuOpen(true);
+    setSolarOpen(false);
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!solarOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSolarOpen(false);
     };
-  
-    window.addEventListener('MobileOpenSolarSystem', handleMobileOpenSolarSystem);
-  
+    const outside = (e) => {
+      if (panel.current && !panel.current.contains(e.target)) setSolarOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', outside);
     return () => {
-      window.removeEventListener('MobileOpenSolarSystem', handleMobileOpenSolarSystem);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', outside);
     };
-  }, []);
+  }, [solarOpen]);
+
+  const link = ({ isActive }) => `block py-2 px-3 hoverGradiantAnimator ${isActive ? 'text-[#00d0e3]' : ''}`;
 
   return (
-<>
-<div className='border-[1px] border-[#00d0e3] glow-effectNavbar'/>
-<nav className="relative text-white bg-[#00d0e3]/[0.1] drop-shadow-min-[1152px] backdrop-blur-[3px] z-[1000]">
-  <div className="flex flex-wrap gap-4 items-center justify-between mx-auto p-4 pr-10">
-    <a href="#" className="flex items-center">
-      <img src={`${process.env.PUBLIC_URL}/img/logo.png`} className="h-14 mr-1 mb-4" alt="Flowbite Logo" />
-      <div className='flex flex-col'>
-        <span className="self-center text-2xl font-semibold whitespace-nowrap dark:text-white font-Orbitron mb-1">SpaceForAll</span>
-        <div className='flex flex-row'>
-          <span className="text-left text-sm font-thin signature">by Billy Thomont</span>
-          <span className='border-[2px] ring-offset-0 rounded-full px-1 text-xs ml-4 mb-4'>Beta</span>
-        </div>
-      </div>
-    </a>
-
-    <button 
-      type="button" 
-      className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm min-[1152px]:hidden" 
-      onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-    >
-      <svg className="w-5 h-5 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
-          <path stroke='#00d0e3' strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M1 1h15M1 7h15M1 13h15"/>
-      </svg>
-    </button>
-
-    <div className={`${isMobileMenuOpen ? '' : 'hidden'} w-full min-[1152px]:block min-[1152px]:w-auto`} >
-      <ul className="flex flex-col font-medium p-4 min-[1152px]:p-0 mt-4 min-[1152px]:flex-row min-[1152px]:space-x-8 min-[1152px]:mt-0 min-[1152px]:border-0 text-white">
-        <li>
-        <Link to="/spaceforall" className="block py-2 pl-3 pr-4 hoverGradiantAnimator" >Accueil</Link>
-        </li>
-        <li>
-        <button className="flex items-center justify-between w-full py-2 pl-3 pr-4 hoverGradiantAnimator"
-          onClick={() => setIsDropdownOpen(!isDropdownOpen)}>Le système solaire <svg className="w-2.5 h-2.5 ml-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-          <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m1 1 4 4 4-4"/>
-        </svg></button>
-        {
-          isDropdownOpen && (
-            <div className="z-99">
-              <ul className="py-2 text-sm" aria-labelledby="dropdownLargeButton">
-
-                {/* Les étoiles */}
-                <li className="bg-[rgba(35,180,196,0.2)] hover:bg-[rgba(35,180,196,0.7)] mx-4 px-4 py-2" onClick={() => setActiveSubMenu(activeSubMenu === 'stars' ? null : 'stars')}>
-                  Les étoiles
-                </li>
-                {
-                  activeSubMenu === 'stars' && (
-                    <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="0" data-aos-duration="150">
-                      <Link to="/sun" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/sunIcon.png`} alt="Icône du soleil"/>
-                        Le soleil
-                      </Link>
-                    </li>
-                  )
-                }
-
-                {/* Les planètes */}
-                <li className="bg-[rgba(35,180,196,0.2)] hover:bg-[rgba(35,180,196,0.7)] mx-4 px-4 py-2 mt-2" onClick={() => setActiveSubMenu(activeSubMenu === 'planets' ? null : 'planets')}>
-                  Les planètes
-                </li>
-                {
-                  activeSubMenu === 'planets' && (
-                    <>
-                      <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="0" data-aos-duration="150">
-                      <Link to="/earth" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/terreIcon.png`} alt="Icône de la Terre" />
-                        La terre
-                      </Link>
-                      </li>
-                      <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="100" data-aos-duration="150">
-                      <Link to="/jupiter" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/jupiterIcon.png`} alt="Icône de Jupiter" />
-                        Jupiter
-                      </Link>
-                      </li>
-                      <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="200" data-aos-duration="150">
-                      <Link to="/mars" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/marsIcon.png`} alt="Icône de Mars" />
-                        Mars
-                      </Link>
-                      </li>
-                      <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="300" data-aos-duration="150">
-                      <Link to="/mercury" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/mercureIcon.png`} alt="Icône de Mercure" />
-                        Mercure
-                      </Link>
-                      </li>
-                      <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="400" data-aos-duration="150">
-                      <Link to="/neptune" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/neptuneIcon.png`} alt="Icône de Neptune" />
-                        Neptune
-                      </Link>
-                      </li>
-                      <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="500" data-aos-duration="150">
-                      <Link to="/saturn" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/saturnIcon.png`} alt="Icône de Saturne" />
-                        Saturne
-                      </Link>
-                      </li>
-                      <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="600" data-aos-duration="150">
-                      <Link to="/uranus" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/uranusIcon.png`} alt="Icône d'Uranus" />
-                        Uranus
-                      </Link>
-                      </li>
-                      <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="700" data-aos-duration="150">
-                      <Link to="/venus" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/venusIcon.png`} alt="Icône de Vénus" />
-                        Venus
-                      </Link>
-                      </li>
-                </>
-                )
-              }
-
-              {/* Les satellites naturels */}
-              <li className="bg-[rgba(35,180,196,0.2)] hover:bg-[rgba(35,180,196,0.7)] mx-4 px-4 py-2 mt-2" onClick={() => setActiveSubMenu(activeSubMenu === 'satellites' ? null : 'satellites')}>
-                Les satellites naturels
-              </li>
-              {
-                activeSubMenu === 'satellites' && (
-                  <>
-                    <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} data-aos="fade-down" data-aos-delay="0" data-aos-duration="150">
-                      <Link to="/moon" href="#" className="block mx-4 px-4 py-2 hoverGradiantAnimator">
-                        <img className="icon mr-2" src={`${process.env.PUBLIC_URL}/img/planetsIcon/luneIcon.png`} alt="Icône de la lune"/>
-                        La lune
-                      </Link>
-                    </li>
-                  </>
-                )
-              }
-              </ul>
+    <>
+      <div className="border-[1px] border-[#00d0e3] glow-effectNavbar" />
+      <nav className="relative text-white bg-[#00d0e3]/[0.08] backdrop-blur-[6px] z-[1000]" aria-label="Navigation principale">
+        <div className="flex flex-wrap gap-4 items-center justify-between mx-auto px-4 py-3 sm:pr-10">
+          <Link to="/" className="flex items-center">
+            <img src={`${process.env.PUBLIC_URL}/img/logo.png`} className="h-14 mr-1" alt="" />
+            <div className="flex flex-col">
+              <span className="text-2xl font-semibold whitespace-nowrap font-Orbitron">SpaceForAll</span>
+              <span className="text-left text-sm font-thin signature">by Billy Thomont</span>
             </div>
-          )
-        }
-        </li>
-        <li onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-          <Link to="/quiz" href="#" className="block py-2 pl-3 pr-4 min-[1152px]:border-0 hoverGradiantAnimator">
-            Jeu quiz
           </Link>
-        </li>
-        <li>
-          <Link to="/contact" className="block py-2 pl-3 pr-4 min-[1152px]:border-0 hoverGradiantAnimator">Nous contacter</Link>
-        </li>
-      </ul>
-    </div>
-  </div>
-</nav>
-</>
-  )
+
+          <button
+            type="button"
+            className="inline-flex items-center p-2 w-10 h-10 justify-center min-[1152px]:hidden"
+            aria-expanded={mobileOpen}
+            aria-controls="main-menu"
+            aria-label="Menu"
+            onClick={() => setMobileOpen((v) => !v)}
+          >
+            <svg className="w-5 h-5" aria-hidden="true" fill="none" viewBox="0 0 17 14">
+              <path stroke="#00d0e3" strokeLinecap="round" strokeWidth="2" d="M1 1h15M1 7h15M1 13h15" />
+            </svg>
+          </button>
+
+          <div id="main-menu" className={`${mobileOpen ? '' : 'hidden'} w-full min-[1152px]:block min-[1152px]:w-auto`}>
+            <ul className="flex flex-col font-medium p-2 min-[1152px]:p-0 min-[1152px]:flex-row min-[1152px]:items-center min-[1152px]:space-x-6">
+              <li>
+                <NavLink to="/" end className={link}>Accueil</NavLink>
+              </li>
+              <li className="relative" ref={panel}>
+                <button
+                  type="button"
+                  className="flex items-center gap-2 w-full py-2 px-3 hoverGradiantAnimator"
+                  aria-expanded={solarOpen}
+                  onClick={() => setSolarOpen((v) => !v)}
+                >
+                  Le système solaire
+                  <svg className={`w-2.5 h-2.5 transition-transform ${solarOpen ? 'rotate-180' : ''}`} aria-hidden="true" fill="none" viewBox="0 0 10 6">
+                    <path stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="m1 1 4 4 4-4" />
+                  </svg>
+                </button>
+                <AnimatePresence>
+                  {solarOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -8, clipPath: 'inset(0 0 100% 0)' }}
+                      animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25 }}
+                      className="min-[1152px]:absolute min-[1152px]:right-0 min-[1152px]:top-full min-[1152px]:mt-3 min-[1152px]:w-[520px] hud-panel"
+                    >
+                      <div className="hud-panel__body grid sm:grid-cols-3 gap-4">
+                        {MENU.map((group) => (
+                          <div key={group.label}>
+                            <div className="text-[0.62rem] font-Orbitron tracking-[0.2em] uppercase text-[#00d0e3] mb-2">{group.label}</div>
+                            <ul className="space-y-1">
+                              {group.items.map((id, i) => {
+                                const p = PLANET_BY_ID.get(id);
+                                return (
+                                  <motion.li key={id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
+                                    <NavLink
+                                      to={p.route}
+                                      className={({ isActive }) => `flex items-center gap-2 px-2 py-1 hover:bg-[#00d0e3]/20 ${isActive ? 'bg-[#00d0e3]/20' : ''}`}
+                                    >
+                                      <img className="w-6 h-6" src={ICON(p.icon)} alt="" />
+                                      {p.name}
+                                    </NavLink>
+                                  </motion.li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+              <li>
+                <NavLink to="/musee" className={link}>
+                  Musée 3D
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/quiz" className={({ isActive }) => `${link({ isActive })} font-Orbitron`}>
+                  Mission Altitude
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/contact" className={link}>Nous contacter</NavLink>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </>
+  );
 }
 
-export default Navbar
+export default Navbar;

@@ -25,6 +25,7 @@ function GalaxyBackgroundAccueil() {
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true  });
 
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     containerRef.current.appendChild(renderer.domElement);
 
@@ -68,14 +69,36 @@ function GalaxyBackgroundAccueil() {
     const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
     scene.add(particlesMesh);
 
+    let frame;
     function animate() {
-      requestAnimationFrame(animate);
+      frame = requestAnimationFrame(animate);
       composer.render();
       particlesMesh.rotation.x += 0.0004;
       particlesMesh.rotation.y += 0.0003;
     }
 
+    const onResize = () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    };
+    window.addEventListener('resize', onResize);
     animate();
+
+    // Arrêt de la boucle et libération du contexte WebGL en quittant l'accueil.
+    const container = containerRef.current;
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', onResize);
+      particlesGeometry.dispose();
+      particlesMaterial.dispose();
+      circleTexture.dispose();
+      composer.dispose?.();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
+    };
   }, []);
 
   return <div ref={containerRef} style={{ 

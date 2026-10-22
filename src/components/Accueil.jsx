@@ -1,9 +1,18 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Loader from './Loader'
 import GalaxyBackgroundAccueil from './backgrounds/GalaxyBackgroundAccueil';
 import { Parallax, ParallaxLayer } from '@react-spring/parallax';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+
+// Liste des images à charger
+const imagesToLoad = [
+  `${process.env.PUBLIC_URL}/img/Intro00.jpg`,
+  `${process.env.PUBLIC_URL}/img/astronaut.png`,
+  `${process.env.PUBLIC_URL}/img/astronaut2.png`,
+  `${process.env.PUBLIC_URL}/img/nasa-logo.svg`,
+];
 
 export default function Accueil() {
   const [loading, setLoading] = useState(true);
@@ -13,16 +22,9 @@ export default function Accueil() {
 
   useEffect(() => {
     AOS.init({});
+    document.title = "SpaceForAll · l'espace accessible à tous";
   }, []);
   
-  // Liste des images à charger
-  const imagesToLoad = [
-    `${process.env.PUBLIC_URL}/img/Intro00.jpg`,
-    `${process.env.PUBLIC_URL}/img/astronaut.png`,
-    `${process.env.PUBLIC_URL}/img/astronaut2.png`,
-    `${process.env.PUBLIC_URL}/img/nasa-logo.svg`,
-  ];
-
   // Charger toutes les images avant d'afficher la page
   useEffect(() => {
     const preloadImages = async () => {
@@ -47,11 +49,11 @@ export default function Accueil() {
     preloadImages();
   }, []);
 
-  // Assurer un délai minimum de 3 secondes avant la disparition du loader
+  // Assurer un délai minimum de 1,2 seconde avant la disparition du loader
   useEffect(() => {
     const timer = setTimeout(() => {
       setMinDelayMet(true);
-    }, 3000);
+    }, 1200);
     return () => clearTimeout(timer);
   }, []);
 
@@ -76,7 +78,6 @@ export default function Accueil() {
   const handleStartClick = () => {
   // Ouvre la section "système solaire"
   window.dispatchEvent(new Event('openSolarSystem'));
-  window.dispatchEvent(new Event('MobileOpenSolarSystem'));
   }
 
   if (loading) {
@@ -173,9 +174,14 @@ export default function Accueil() {
           <div className='bg-[rgba(0,208,227,0.1)] backdrop-blur-md w-full absolute top-[30vh] z-[1] '>
             <div className='text-center text-white leading-6 p-10 font-Orbitron'>
                 <p className='mb-6'>Plongez dans l'expérience en commençant par explorer notre barre de navigation ci-dessus.</p>
-                <button className='font-Orbitron text-2xl p-4 gradiantSolar hover:glow-effect' onClick={() => { handleStartClick();}}>
-                  Commencer
-                </button>
+                <div className='flex flex-wrap justify-center gap-4'>
+                  <button className='font-Orbitron text-2xl p-4 gradiantSolar hover:glow-effect' onClick={() => { handleStartClick();}}>
+                    Explorer
+                  </button>
+                  <Link to='/quiz' className='font-Orbitron text-2xl p-4 gradiantGold hover:glow-effect text-[#1c3b49]'>
+                    Mission Altitude 🚀
+                  </Link>
+                </div>
             </div>
           </div>
         </ParallaxLayer>

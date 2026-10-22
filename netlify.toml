@@ -1,0 +1,33 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  GENERATE_SOURCEMAP = "false"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Les textures ne changent jamais à URL constante : cache long.
+[[headers]]
+  for = "/textures/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# `netlify dev` : l'application CRA sur 3000, fonctions et redirections sur 8888.
+[dev]
+  command = "npm start"
+  targetPort = 3000
+  port = 8888
+  framework = "#custom"
+  autoLaunch = false
